@@ -1,0 +1,1072 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <map>
+#include <algorithm>
+#include <array>
+#include <unordered_map>
+#include <format>
+
+using std::cout;
+using std::string;
+using std::vector;
+using std::pair;
+using std::tuple;
+using std::ostream;
+using std::min;
+using std::max;
+using std::stoi;
+using std::sort;
+using std::swap;
+using std::to_string;
+using std::format;
+using std::find;
+
+typedef unsigned int uint;
+typedef long int lint;
+typedef long long int llint;
+typedef unsigned char byte;
+
+#pragma region Vec Stuff
+
+template <typename T>
+class Vec2
+{
+public:
+	T x, y;
+
+	Vec2(T x = 0, T y = 0) :
+		x(x), y(y) { }
+
+	Vec2<T> operator +(const Vec2<T>& other)
+	{
+		return Vec2<T>(x + other.x, y + other.y);
+	}
+	
+	Vec2<T>& operator +=(const Vec2<T>& other)
+	{
+		*this = { x + other.x, y + other.y };
+		return *this;
+	}
+
+	bool operator == (const Vec2<T>& other)
+	{
+		return x == other.x && y == other.y;
+	}
+
+	bool operator != (const Vec2<T>& other)
+	{
+		return !(*this == other);
+	}
+
+	Vec2<T> Rot90Clock()
+	{
+		return *this = { y, -x };
+	}
+
+	Vec2<T> Rot90Counter()
+	{
+		return *this = { -y, x };
+	}
+
+	Vec2<T> Rot180()
+	{
+		return *this = { -x, -y };
+	}
+};
+
+typedef Vec2<int> IVec2;
+typedef Vec2<float> FVec2;
+
+namespace std
+{
+	inline string to_string(const IVec2& a)
+	{
+		return format("({}, {})", a.x, a.y);
+	}
+
+	inline string to_string(const FVec2& a)
+	{
+		return format("({}, {})", a.x, a.y);
+	}
+}
+
+inline ostream& operator<<(ostream& os, const IVec2& a)
+{
+	os << std::to_string(a);
+	return os;
+}
+
+inline ostream& operator<<(std::ostream& os, const FVec2& a)
+{
+	os << std::to_string(a);
+	return os;
+}
+
+#pragma endregion
+
+vector<string> numbers =
+{
+	"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"
+};
+
+#pragma region Helper Functions
+
+int Sign(int value)
+{
+	return value < 0 ? -1 : value > 0 ? 1 : 0;
+}
+
+bool IsNum(string value)
+{
+	for (char c : value)
+		if (!std::isdigit(c))
+			return false;
+	return value.size() != 0;
+}
+
+vector<int> SplitPos(string original, string delimiter)
+{
+	vector<int> positions;
+	size_t pos = original.find(delimiter, 0);
+	while (pos != string::npos)
+	{
+		positions.push_back(pos);
+		pos = original.find(delimiter, pos + delimiter.size());
+	}
+	return positions;
+}
+
+vector<int> SplitPosVec(string original, vector<string> delimiters)
+{
+	vector<int> positions;
+	size_t lastPos = 0, pos = string::npos, selectedDelimiter = 0;
+	for (int i = 0; i < delimiters.size(); i++)
+	{
+		size_t potentialPos = original.find(delimiters[i], lastPos);
+		if (potentialPos != string::npos && (pos == string::npos || potentialPos < pos))
+		{
+			pos = potentialPos;
+			selectedDelimiter = i;
+		}
+	}
+	while (pos != string::npos)
+	{
+		positions.push_back(pos);
+		lastPos = pos + delimiters[selectedDelimiter].size();
+		pos = string::npos;
+		for (int i = 0; i < delimiters.size(); i++)
+		{
+			size_t potentialPos = original.find(delimiters[i], lastPos);
+			if (potentialPos != string::npos && (pos == string::npos || potentialPos < pos))
+			{
+				pos = potentialPos;
+				selectedDelimiter = i;
+			}
+		}
+	}
+	return positions;
+}
+
+vector<string> SplitStr(string original, string delimiter)
+{
+	vector<string> results;
+	size_t pos = original.find(delimiter, 0), lastPos = 0;
+	while (pos != string::npos)
+	{
+		results.push_back(original.substr(lastPos, pos - lastPos));
+		lastPos = pos + delimiter.size();
+		pos = original.find(delimiter, pos + delimiter.size());
+	}
+	results.push_back(original.substr(lastPos, original.size() - lastPos));
+	return results;
+}
+
+vector<string> SplitStrVec(string original, vector<string> delimiters)
+{
+	vector<string> results;
+	size_t lastPos = 0, pos = string::npos, selectedDelimiter = 9999;
+	for (int i = 0; i < delimiters.size(); i++)
+	{
+		size_t potentialPos = original.find(delimiters[i], lastPos);
+		if (potentialPos != string::npos && (pos == string::npos || potentialPos < pos))
+		{
+			pos = potentialPos;
+			selectedDelimiter = i;
+		}
+	}
+	while (pos != string::npos)
+	{
+		results.push_back(original.substr(lastPos, pos - lastPos));
+		lastPos = pos + delimiters[selectedDelimiter].size();
+
+		pos = string::npos;
+		for (int i = 0; i < delimiters.size(); i++)
+		{
+			size_t potentialPos = original.find(delimiters[i], lastPos);
+			if (potentialPos != string::npos && (pos == string::npos || potentialPos < pos))
+			{
+				pos = potentialPos;
+				selectedDelimiter = i;
+			}
+		}
+	}
+	results.push_back(original.substr(lastPos, original.size() - lastPos));
+	return results;
+}
+
+vector<int> SplitToInt(string original, string delimiter)
+{
+	vector<int> results;
+	size_t pos = original.find(delimiter, 0), lastPos = 0;
+	while (pos != string::npos)
+	{
+		results.push_back(stoi(original.substr(lastPos, pos - lastPos)));
+		lastPos = pos + delimiter.size();
+		pos = original.find(delimiter, pos + delimiter.size());
+	}
+	results.push_back(stoi(original.substr(lastPos, original.size() - lastPos)));
+	return results;
+}
+
+pair<string, string> SplitOnce(string original, string delimiter)
+{
+	int location = original.find(delimiter);
+	return { original.substr(0, location), original.substr(location + delimiter.size(), original.size()) };
+}
+
+pair<string, string> SplitOnceVec(string original, vector<string> delimiters)
+{
+	size_t pos = string::npos, selectedDelimiter = 9999;
+	for (int i = 0; i < delimiters.size(); i++)
+	{
+		size_t potentialPos = original.find(delimiters[i]);
+		if (potentialPos != string::npos && (pos == string::npos || potentialPos < pos))
+		{
+			pos = potentialPos;
+			selectedDelimiter = i;
+		}
+	}
+	return { original.substr(0, pos), original.substr(pos + delimiters[selectedDelimiter].size(), original.size()) };
+}
+
+bool Contains(string main, string subStr)
+{
+	return main.find(subStr) != string::npos;
+}
+
+#pragma endregion
+
+
+int main()
+{
+	std::ifstream file;
+#pragma region 7_1
+	{
+		llint result = 0;
+		file.open("Input.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 6_2
+	{
+		llint result = 0;
+		file.open("Input6.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		IVec2 startPlayerPos;
+		vector<vector<int>> map(data[0].size());
+
+		for (int x = 0; x < map.size(); x++)
+		{
+			map[x] = vector<int>(data.size());
+			for (int y = 0; y < data.size(); y++)
+			{
+				char value = data[y][x];
+				int tY = data.size() - 1 - y;
+				map[x][tY] = value == '#' ? 1 : 0;
+				if (value == '^')
+				{
+					startPlayerPos = { x, tY };
+					map[x][tY] = 2;
+				}
+			}
+		}
+
+		IVec2 playerPos = startPlayerPos, playerDir = { 0, 1 };
+		vector<IVec2> boxPositions;
+
+		while (true)
+		{
+			if (map[playerPos.x + playerDir.x][playerPos.y + playerDir.y] == 1)
+				playerDir.Rot90Clock();
+			else
+			{
+				playerPos += playerDir;
+				map[playerPos.x][playerPos.y] = 2;
+				if (playerPos.x + playerDir.x < 0 || playerPos.y + playerDir.y < 0 ||
+					playerPos.x + playerDir.x >= map.size() || playerPos.y + playerDir.y >= map[0].size())
+					break;
+			}
+		}
+
+		vector<IVec2> walkedPositions;
+		for (int x = 0; x < map.size(); x++)
+			for (int y = 0; y < map[0].size(); y++)
+				if (map[x][y] == 2 && IVec2(x, y) != startPlayerPos)
+					walkedPositions.push_back({ x, y });
+
+
+		for (IVec2& position : walkedPositions)
+		{
+			playerPos = startPlayerPos, playerDir = { 0, 1 };
+			vector<tuple<int, int, int, int>> turns;
+
+			while (true)
+			{
+				if (map[playerPos.x + playerDir.x][playerPos.y + playerDir.y] == 1 ||
+					IVec2(playerPos.x + playerDir.x, playerPos.y + playerDir.y) == position)
+				{
+					tuple<int, int, int, int> turn = { playerPos.x, playerPos.y, playerDir.x, playerDir.y };
+					if (find(turns.begin(), turns.end(), turn) != turns.end())
+					{
+						result++;
+						break;
+					}
+
+					turns.push_back(turn);
+					playerDir.Rot90Clock();
+				}
+				else
+				{
+					playerPos += playerDir;
+					map[playerPos.x][playerPos.y] = 2;
+					if (playerPos.x + playerDir.x < 0 || playerPos.y + playerDir.y < 0 ||
+						playerPos.x + playerDir.x >= map.size() || playerPos.y + playerDir.y >= map[0].size())
+						break;
+				}
+			}
+		}
+
+		for (int y = map[0].size() - 1; y >= 0; y--)
+		{
+			for (int x = 0; x < map.size(); x++)
+			{
+				int value = map[x][y];
+				cout << (value == 0 ? '.' : value == 1 ? '#' : 'X');
+			}
+			cout << '\n';
+		}
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 6_1
+	{
+		llint result = 0;
+		file.open("Input6.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		IVec2 playerPos;
+		vector<vector<int>> map(data[0].size());
+
+		for (int x = 0; x < map.size(); x++)
+		{
+			map[x] = vector<int>(data.size());
+			for (int y = 0; y < data.size(); y++)
+			{
+				char value = data[y][x];
+				int tY = data.size() - 1 - y;
+				map[x][tY] = value == '#' ? 1 : 0;
+				if (value == '^')
+				{
+					playerPos = { x, tY };
+					map[x][tY] = 2;
+				}
+			}
+		}
+
+		IVec2 playerDir = { 0, 1 };
+
+		while (true)
+		{
+			if (map[playerPos.x + playerDir.x][playerPos.y + playerDir.y] == 1)
+				playerDir.Rot90Clock();
+			else
+			{
+				playerPos += playerDir;
+				map[playerPos.x][playerPos.y] = 2;
+				if (playerPos.x + playerDir.x < 0 || playerPos.y + playerDir.y < 0 ||
+					playerPos.x + playerDir.x >= map.size() || playerPos.y + playerDir.y >= map[0].size())
+					break;
+			}
+		}
+
+		for (int x = 0; x < map.size(); x++)
+			for (int y = 0; y < map[0].size(); y++)
+				if (map[x][y] == 2)
+					result++;
+
+		for (int y = map[0].size() - 1; y >= 0; y--)
+		{
+			for (int x = 0; x < map.size(); x++)
+			{
+				int value = map[x][y];
+				cout << (value == 0 ? '.' : value == 1 ? '#' : 'X');
+			}
+			cout << '\n';
+		}
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 5_2
+	{
+		llint result = 0;
+		file.open("Input5.txt");
+
+		bool locatingRules = true;
+		vector<string> dataRules, dataPages;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "")
+			{
+				locatingRules = false;
+				continue;
+			}
+			if (locatingRules)
+				dataRules.push_back(line);
+			else
+				dataPages.push_back(line);
+		}
+
+		file.close();
+
+		vector<pair<int, int>> rules;
+		for (string rule : dataRules)
+		{
+			pair<string, string> splitRule = SplitOnce(rule, "|");
+			rules.push_back({ stoi(splitRule.first), stoi(splitRule.second) });
+		}
+
+		vector<vector<int>> pages;
+		for (string page : dataPages)
+		{
+			vector<string> splitPage = SplitStr(page, ",");
+			pages.push_back(vector<int>(splitPage.size()));
+			for (int i = 0; i < splitPage.size(); i++)
+				(*pages.rbegin())[i] = stoi(splitPage[i]);
+		}
+
+		for (vector<int>& page : pages)
+		{
+			bool validLine = true;
+			for (pair<int, int> rule : rules)
+				for (int i = 0; validLine && i < page.size() - 1; i++)
+				{
+					if (page[i] != rule.second)
+						continue;
+					for (int j = i + 1; j < page.size(); j++)
+						if (page[j] == rule.first)
+							validLine = false;
+				}
+			if (!validLine)
+			{
+				for (int i = 0; i < page.size() - 1; i++)
+					for (int j = i + 1; j < page.size(); j++)
+						for (pair<int, int> rule : rules)
+							if (page[i] == rule.second && page[j] == rule.first)
+								swap(page[i], page[j]);
+
+				result += page[(page.size() - 1) / 2];
+				for (int value : page)
+					cout << value << ' ';
+				cout << '\n';
+			}
+		}
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 5_1
+	{
+		llint result = 0;
+		file.open("Input5.txt");
+
+		bool locatingRules = true;
+		vector<string> dataRules, dataPages;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "")
+			{
+				locatingRules = false;
+				continue;
+			}
+			if (locatingRules)
+				dataRules.push_back(line);
+			else
+				dataPages.push_back(line);
+		}
+
+		file.close();
+
+		vector<pair<int, int>> rules;
+		for (string rule : dataRules)
+		{
+			pair<string, string> splitRule = SplitOnce(rule, "|");
+			rules.push_back({ stoi(splitRule.first), stoi(splitRule.second) });
+		}
+
+		vector<vector<int>> pages;
+		for (string page : dataPages)
+		{
+			vector<string> splitPage = SplitStr(page, ",");
+			pages.push_back(vector<int>(splitPage.size()));
+			for (int i = 0; i < splitPage.size(); i++)
+				(*pages.rbegin())[i] = stoi(splitPage[i]);
+		}
+
+		for (vector<int>& page : pages)
+		{
+			bool validLine = true;
+			for (pair<int, int> rule : rules)
+				for (int i = 0; validLine && i < page.size() - 1; i++)
+				{
+					if (page[i] != rule.second)
+						continue;
+					for (int j = i + 1; j < page.size(); j++)
+						if (page[j] == rule.first)
+						{
+							validLine = false;
+						}
+				}
+			if (validLine)
+				result += page[(page.size() - 1) / 2];
+		}
+
+		cout << result;
+		return 0;
+	}
+#pragma endregion
+#pragma region 4_2
+	{
+		llint result = 0;
+		file.open("Input4.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<vector<byte>> grid(data[0].size());
+		for (int x = 0; x < data[0].size(); x++)
+		{
+			grid[x] = vector<byte>(data.size());
+			for (int y = 0; y < data.size(); y++)
+			{
+				char value = data[y][x];
+				switch (value)
+				{
+				case 'M':
+					grid[x][y] = 0;
+					break;
+				case 'A':
+					grid[x][y] = 1;
+					break;
+				case 'S':
+					grid[x][y] = 2;
+					break;
+				default:
+					grid[x][y] = 999;
+				}
+			}
+		}
+
+		Vec2<int> offsets[] = { {0, 0}, {2, 0}, {2, 2}, {0, 2} };
+		for (int x = 0; x < grid.size() - 2; x++)
+			for (int y = 0; y < grid[0].size() - 2; y++)
+			{
+				if (grid[x + 1][y + 1] != 1)
+					continue;
+
+				if (((grid[x][y] == 0 && grid[x + 2][y + 2] == 2) || (grid[x][y] == 2 && grid[x + 2][y + 2] == 0)) &&
+					((grid[x + 2][y] == 0 && grid[x][y + 2] == 2) || (grid[x + 2][y] == 2 && grid[x][y + 2] == 0)))
+				{
+					cout << data[y][x] << ' ' << data[y][x + 2] << '\n';
+					cout << ' ' << data[y + 1][x + 1] << '\n';
+					cout << data[y + 2][x] << ' ' << data[y + 2][x + 2] << '\n';
+					result++;
+				}
+			}
+		cout << result;
+
+		return 0;
+	}
+#pragma endregion
+#pragma region 4_1
+	{
+		llint result = 0;
+		file.open("Input4.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<vector<byte>> grid(data[0].size());
+		for (int x = 0; x < data[0].size(); x++)
+		{
+			grid[x] = vector<byte>(data.size());
+			for (int y = 0; y < data.size(); y++)
+			{
+				char value = data[y][x];
+				switch (value)
+				{
+				case 'X':
+					grid[x][y] = 0;
+					break;
+				case 'M':
+					grid[x][y] = 1;
+					break;
+				case 'A':
+					grid[x][y] = 2;
+					break;
+				case 'S':
+					grid[x][y] = 3;
+					break;
+				default:
+					cout << x << ", " << y << " = " << value << " Uh oh!\n";
+					grid[x][y] = 999;
+				}
+			}
+		}
+
+		int wordLength = 4;
+		Vec2<int> directions[] = { {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1}, {0, -1}, {1, -1} };
+		for (Vec2<int>& dir : directions)
+			for (int x = (1 - wordLength) * min(dir.x, 0); x < grid.size() + (1 - wordLength) * max(dir.x, 0); x++)
+				for (int y = (1 - wordLength) * min(dir.y, 0); y < grid[0].size() + (1 - wordLength) * max(dir.y, 0); y++)
+				{
+					int i;
+					for (i = 0; i < wordLength; i++)
+						if (grid[x + dir.x * i][y + dir.y * i] != i)
+							break;
+					if (i == wordLength)
+					{
+						cout << x << ", " << y << " - " << dir.x << ", " << dir.y << '\n';
+						result++;
+					}
+				}
+
+		cout << result;
+
+		return 0;
+	}
+#pragma endregion
+#pragma region 3_2
+	{
+		llint result = 0;
+		file.open("Input3.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		result = 0;
+
+		bool doing = true;
+		for (string line : data)
+		{
+			int index = 0;
+			while (index != string::npos && index < line.size())
+			{
+				int nextMul = line.find("mul(", index);
+				int nextDo = doing ? line.find("don't()", index) : line.find("do()", index);
+				if ((nextMul < nextDo && nextMul != string::npos) || nextDo == string::npos)
+				{
+					if (nextMul == string::npos)
+						break;
+					index = nextMul + 1;
+					if (!doing)
+						continue;
+					int num1Index = nextMul + 4;
+					if (num1Index == string::npos)
+						break;
+					int commaIndex = line.find(',', num1Index);
+					if (commaIndex == string::npos)
+						break;
+					string num1Str = line.substr(num1Index, commaIndex - num1Index);
+					if (!IsNum(num1Str))
+						continue;
+					int endParIndex = line.find(')', commaIndex);
+					if (endParIndex == string::npos)
+						break;
+					string num2Str = line.substr(commaIndex + 1, endParIndex - commaIndex - 1);
+					if (!IsNum(num2Str))
+						continue;
+
+					result += stoi(num1Str) * stoi(num2Str);
+					cout << num1Str << " * " << num2Str << " = " << stoi(num1Str) * stoi(num2Str) << '\n';
+				}
+				else
+				{
+					cout << line.substr(nextDo, 4) << '\n';
+					index = nextDo + 1;
+					doing = !doing;
+				}
+			}
+		}
+
+		cout << result;
+
+		return 0;
+	}
+#pragma endregion
+#pragma region 3_1
+	{
+		llint result = 0;
+		file.open("Input3.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		result = 0;
+		
+		for (string line : data)
+			for (int index = line.find("mul("); index < line.size(); index = line.find("mul(", index + 1))
+			{
+				int num1Index = index + 4;
+				if (num1Index >= line.size())
+					break;
+				int commaIndex = line.find(',', num1Index);
+				if (commaIndex >= line.size())
+					break;
+				string num1Str = line.substr(num1Index, commaIndex - num1Index);
+				if (!IsNum(num1Str))
+					continue;
+				int endParIndex = line.find(')', commaIndex);
+				if (endParIndex >= line.size())
+					break;
+				string num2Str = line.substr(commaIndex + 1, endParIndex - commaIndex - 1);
+				if (!IsNum(num2Str))
+					continue;
+
+				result += stoi(num1Str) * stoi(num2Str);
+				cout << num1Str << " * " << num2Str << " = " << stoi(num1Str) * stoi(num2Str) << '\n';
+			}
+
+		cout << result;
+
+		return 0;
+	}
+#pragma endregion
+#pragma region 2_2
+	{
+		llint result = 0;
+		file.open("Input2.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<vector<int>> reports(data.size());
+
+		for (int i = 0; i < data.size(); i++)
+			reports[i] = SplitToInt(data[i], " ");
+
+		int printCounter = -1;
+		for (vector<int>& report : reports)
+		{
+			printCounter++;
+			int dir = Sign(report[1] - report[0]);
+			if (dir == 0)
+				continue;
+			int i;
+			for (i = 1; i < report.size(); i++)
+			{
+				int offset = report[i] - report[i - 1];
+				if (Sign(offset) != dir || abs(offset) < 1 || abs(offset) > 3)
+					break;
+			}
+			if (i == report.size())
+				result++;
+			else
+			{
+				for (int i = 0; i < report.size(); i++)
+				{
+					int dir2 = i >= 2 ? dir : Sign(report[2] - report[i == 0 ? 1 : 0]);
+					if (dir2 == 0)
+						continue;
+					
+					int j;
+					for (j = 1; j < report.size() - 1; j++)
+					{
+						int offset = report[j >= i ? j + 1 : j] - report[j > i ? j : j - 1];
+						if (Sign(offset) != dir2 || abs(offset) < 1 || abs(offset) > 3)
+							break;
+					}
+					if (j == report.size() - 1)
+					{
+						cout << printCounter << ", " << i << '\n';
+						result++;
+						break;
+					}
+				}
+			}
+			/*int dir = Sign(report[1] - report[0]);
+			if (dir == 0)
+				continue;
+			int failed = 0, i = 1;
+			if (Sign(report[2] - report[1]) != dir && Sign(report[3] - report[2]) != dir)
+			{
+				dir *= -1;
+				failed++;
+				i++;
+			}
+			for (; i < report.size(); i++)
+			{
+				int offset = report[i] - report[i - 1];
+				if (Sign(offset) != dir || abs(offset) < 1 || abs(offset) > 3)
+				{
+					failed++;
+					if (failed >= 2)
+						break;
+					if (i == report.size() - 1)
+						continue;
+					int offset2 = report[i + 1] - report[i - 1];
+					if (Sign(offset2) != dir || abs(offset2) < 1 || abs(offset2) > 3)
+					{
+						failed++;
+						break;
+					}
+					i += 2;
+				}
+			}
+			if (failed <= 1)
+				result++;*/
+		}
+
+		cout << result;
+		return 0;
+	}
+#pragma endregion
+#pragma region 2_1
+	{
+		llint result = 0;
+		file.open("Input2.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<vector<int>> reports(data.size());
+
+		for (int i = 0; i < data.size(); i++)
+			reports[i] = SplitToInt(data[i], " ");
+
+		for (vector<int>& report : reports)
+		{
+			int dir = Sign(report[1] - report[0]);
+			if (dir == 0)
+				continue;
+			int i;
+			for (i = 1; i < report.size(); i++)
+			{
+				int offset = report[i] - report[i - 1];
+				if (Sign(offset) != dir || abs(offset) < 1 || abs(offset) > 3)
+					break;
+			}
+			if (i == report.size())
+				result++;
+		}
+
+		cout << result;
+		return 0;
+	}
+#pragma endregion
+#pragma region 1_2
+	{
+		llint result = 0;
+		file.open("Input1.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<pair<string, string>> unpackedStrData(data.size());
+
+		for (int i = 0; i < data.size(); i++)
+			unpackedStrData[i] = SplitOnce(data[i], "   ");
+
+		vector<int> firsts(data.size());
+		vector<int> seconds(data.size());
+
+		for (int i = 0; i < data.size(); i++)
+		{
+			firsts[i] = stoi(unpackedStrData[i].first);
+			seconds[i] = stoi(unpackedStrData[i].second);
+		}
+
+		for (int i = 0; i < data.size(); i++)
+			for (int j = 0; j < data.size(); j++)
+				if (firsts[i] == seconds[j])
+					result += firsts[i];
+
+		cout << result;
+		return 0;
+	}
+#pragma endregion
+#pragma region 1_1
+	{
+		llint result = 0;
+		file.open("Input1.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<pair<string, string>> unpackedStrData(data.size());
+
+		for (int i = 0; i < data.size(); i++)
+			unpackedStrData[i] = SplitOnce(data[i], "   ");
+
+		vector<int> firsts(data.size());
+		vector<int> seconds(data.size());
+
+		for (int i = 0; i < data.size(); i++)
+		{
+			firsts[i] = stoi(unpackedStrData[i].first);
+			seconds[i] = stoi(unpackedStrData[i].second);
+		}
+		
+		sort(firsts.begin(), firsts.end());
+		sort(seconds.begin(), seconds.end());
+
+		for (int i = 0; i < data.size(); i++)
+			result += abs(firsts[i] - seconds[i]);
+
+		cout << result;
+		return 0;
+	}
+#pragma endregion
+#pragma region Base
+	{
+		llint result = 0;
+		file.open("Input.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+}
