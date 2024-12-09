@@ -17,6 +17,8 @@ using std::ostream;
 using std::min;
 using std::max;
 using std::stoi;
+using std::stol;
+using std::stoll;
 using std::sort;
 using std::swap;
 using std::to_string;
@@ -265,7 +267,7 @@ int main()
 #pragma region 7_1
 	{
 		llint result = 0;
-		file.open("Input.txt");
+		file.open("Input7.txt");
 
 		vector<string> data;
 		while (file)
@@ -278,7 +280,38 @@ int main()
 
 		file.close();
 
+		vector<pair<llint, vector<int>>> lines;
+		for (string& line : data)
+		{
+			pair<string, string> halvedLine = SplitOnce(line, ": ");
 
+			lines.push_back({ stoll(halvedLine.first), {} });
+			for (string& num : SplitStr(halvedLine.second, " "))
+				(*lines.rbegin()).second.push_back(stoi(num));
+		}
+
+		for (auto& [desiredResult, operands] : lines)
+		{
+			for (int i = 0; i < 1 << (operands.size() - 1); i++)
+			{
+				llint testResult = operands[0];
+				for (int j = 1; j < operands.size(); j++)
+				{
+					if ((i & (1 << (j - 1))) == 0)
+						testResult += operands[j];
+					else
+						testResult *= operands[j];
+					if (testResult > desiredResult)
+						break;
+				}
+
+				if (testResult == desiredResult)
+				{
+					result += desiredResult;
+					break;
+				}
+			}
+		}
 
 		cout << result << '\n';
 		return 0;
