@@ -24,6 +24,7 @@ using std::swap;
 using std::to_string;
 using std::format;
 using std::find;
+using std::get;
 
 typedef unsigned int uint;
 typedef long int lint;
@@ -48,7 +49,40 @@ public:
 	
 	Vec2<T>& operator +=(const Vec2<T>& other)
 	{
-		*this = { x + other.x, y + other.y };
+		*this = *this + other;
+		return *this;
+	}
+
+	Vec2<T> operator -(const Vec2<T>& other)
+	{
+		return Vec2<T>(x - other.x, y - other.y);
+	}
+
+	Vec2<T>& operator -=(const Vec2<T>& other)
+	{
+		*this = *this - other;
+		return *this;
+	}
+
+	Vec2<T> operator *(const Vec2<T>& other)
+	{
+		return Vec2<T>(x * other.x, y * other.y);
+	}
+
+	Vec2<T>& operator *=(const Vec2<T>& other)
+	{
+		*this = *this * other;
+		return *this;
+	}
+
+	Vec2<T> operator *(const int scaler)
+	{
+		return Vec2<T>(x * scaler, y * scaler);
+	}
+
+	Vec2<T>& operator *=(const int scaler)
+	{
+		*this = *this * scaler;
 		return *this;
 	}
 
@@ -264,6 +298,353 @@ bool Contains(string main, string subStr)
 int main()
 {
 	std::ifstream file;
+#pragma region 10_1
+	{
+		llint result = 0;
+		file.open("Input10.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<IVec2> trailheads;
+		vector<vector<int>> grid(data[0].size());
+		for (int x = 0; x < data[0].size(); x++)
+		{
+			grid[x] = vector<int>(data.size());
+			for (int y = 0; y < data.size(); y++)
+			{
+				grid[x][y] = data[y][x] - '0';
+				if (grid[x][y] == 0)
+					trailheads.push_back({ x, y });
+			}
+		}
+
+
+
+		for (int y = 0; y < grid[0].size(); y++)
+		{
+			for (int x = 0; x < grid.size(); x++)
+				cout << grid[x][y];
+			cout << '\n';
+		}
+
+ 		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 9_2
+	{
+		llint result = 0;
+		file.open("Input9.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<int> values(data[0].size());
+		for (int i = 0; i < values.size(); i++)
+			values[i] = data[0][i] - '0';
+
+		vector<tuple<int, int, int>> finalValues; // Pos, Length, Value
+		vector<pair<int, int>> empties; // Pos, Length
+		for (int i = 0, sum = 0; i < values.size(); i++)
+		{
+			if (i % 2 == 0)
+				finalValues.push_back({ sum, values[i], i >> 1 });
+			else
+				empties.push_back({ sum, values[i] });
+			sum += values[i];
+		}
+
+		for (int i = finalValues.size() - 1; i >= 0; i--)
+			for (auto& [pos, length] : empties)
+			{
+				if (pos > get<0>(finalValues[i]))
+					break;
+				if (length < get<1>(finalValues[i]))
+					continue;
+				get<0>(finalValues[i]) = pos;
+				pos += get<1>(finalValues[i]);
+				length -= get<1>(finalValues[i]);
+			}
+
+		for (auto& [pos, length, value] : finalValues)
+			for (int i = 0; i < length; i++)
+				result += (pos + i) * value;
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 9_1
+	{
+		llint result = 0;
+		file.open("Input9.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<int> values(data[0].size());
+		for (int i = 0; i < values.size(); i++)
+			values[i] = data[0][i] - '0';
+
+		vector<int> finalValues;
+		for (int i = 0; i < values.size(); i++)
+		{
+			finalValues.insert(finalValues.end(), values[i], (i % 2) == 0 ? i >> 1 : -1);
+		}
+
+		for (int i = finalValues.size() - 1; i >= 0; i--)
+			if (finalValues[i] != -1)
+			{
+				bool failed = true;
+				for (int j = 0; j < i; j++)
+					if (finalValues[j] == -1)
+					{
+						swap(finalValues[i], finalValues[j]);
+						failed = false;
+						break;
+					}
+				if (failed)
+					break;
+			}
+
+		for (int i = 0; i < finalValues.size(); i++)
+		{
+			if (finalValues[i] == -1)
+				continue;
+			cout << finalValues[i];
+			result += finalValues[i] * i;
+		}
+		cout << '\n';
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 8_2
+	{
+		llint result = 0;
+		file.open("Input8.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<vector<bool>> antiNodeMap(data[0].size());
+		vector<pair<char, vector<IVec2>>> nodes;
+
+		for (int x = 0; x < data[0].size(); x++)
+		{
+			antiNodeMap[x] = vector<bool>(data.size(), false);
+			for (int y = 0; y < data.size(); y++)
+			{
+				char c = data[y][x];
+				if (c != '.')
+				{
+					bool isNew = true;
+					for (auto& [frequency, vec] : nodes)
+						if (c == frequency)
+						{
+							vec.push_back({ x, y });
+							isNew = false;
+							break;
+						}
+					if (isNew)
+						nodes.push_back({ c, { IVec2(x, y) } });
+				}
+			}
+		}
+
+		for (auto& [freqeuncy, vec] : nodes)
+			for (int i = 0; i < vec.size() - 1; i++)
+				for (int j = i + 1; j < vec.size(); j++)
+				{
+					IVec2 a = vec[i], b = vec[j];
+					for (auto& [pos, dir] : { pair{a, a - b}, pair{b, b - a} })
+					{
+						IVec2 tempPos = pos;
+						for (;;)
+						{
+							if (tempPos.x < 0 || tempPos.y < 0 || tempPos.x >= antiNodeMap.size() || tempPos.y >= antiNodeMap[0].size())
+								break;
+							antiNodeMap[tempPos.x][tempPos.y] = true;
+							tempPos += dir;
+						}
+					}
+				}
+
+		for (int y = 0; y < antiNodeMap[0].size(); y++)
+		{
+			for (int x = 0; x < antiNodeMap.size(); x++)
+			{
+				cout << (antiNodeMap[x][y] ? '#' : '.');
+				if (antiNodeMap[x][y])
+					result++;
+			}
+			cout << '\n';
+		}
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 8_1
+	{
+		llint result = 0;
+		file.open("Input8.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<vector<bool>> antiNodeMap(data[0].size());
+		vector<pair<char, vector<IVec2>>> nodes;
+
+		for (int x = 0; x < data[0].size(); x++)
+		{
+			antiNodeMap[x] = vector<bool>(data.size(), false);
+			for (int y = 0; y < data.size(); y++)
+			{
+				char c = data[y][x];
+				if (c != '.')
+				{
+					bool isNew = true;
+					for (auto& [frequency, vec] : nodes)
+						if (c == frequency)
+						{
+							vec.push_back({ x, y });
+							isNew = false;
+							break;
+						}
+					if (isNew)
+						nodes.push_back({ c, { IVec2(x, y) } });
+				}
+			}
+		}
+
+		for (auto& [freqeuncy, vec] : nodes)
+			for (int i = 0; i < vec.size() - 1; i++)
+				for (int j = i + 1; j < vec.size(); j++)
+				{
+					IVec2 a = vec[i], b = vec[j];
+					IVec2 posA = a * 2 - b, posB = b * 2 - a;
+					for (IVec2 pos : {posA, posB})
+						if (pos.x >= 0 && pos.y >= 0 && pos.x < antiNodeMap.size() && pos.y < antiNodeMap[0].size())
+							antiNodeMap[pos.x][pos.y] = true;
+				}
+
+		for (int x = 0; x < antiNodeMap.size(); x++)
+			for (int y = 0; y < antiNodeMap[0].size(); y++)
+				if (antiNodeMap[x][y])
+					result++;
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 7_2
+	{
+		llint result = 0;
+		file.open("Input7.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<pair<llint, vector<int>>> lines;
+		for (string& line : data)
+		{
+			pair<string, string> halvedLine = SplitOnce(line, ": ");
+
+			lines.push_back({ stoll(halvedLine.first), {} });
+			for (string& num : SplitStr(halvedLine.second, " "))
+				(*lines.rbegin()).second.push_back(stoi(num));
+		}
+
+		for (auto& [desiredResult, operands] : lines)
+		{
+			llint totalTests = 1;
+			for (llint i = 1; i < operands.size(); i++)
+				totalTests *= 3;
+
+			for (llint i = 0; i < totalTests; i++)
+			{
+				llint testResult = operands[0];
+				for (llint j = 1, multiple = 1; j < operands.size(); j++, multiple *= 3)
+				{
+					llint option = (i / multiple) % 3;
+					if (option == 0)
+						testResult += operands[j];
+					else if (option == 1)
+						testResult *= operands[j];
+					else
+					{
+						for (llint digitCountResult = ceil(log10f(operands[j])); digitCountResult > 0; digitCountResult--)
+							testResult *= 10;
+						testResult += operands[j];
+					}
+					if (testResult > desiredResult)
+						break;
+				}
+
+				if (testResult == desiredResult)
+				{
+					result += desiredResult;
+					break;
+				}
+			}
+		}
+
+		//81902718314755 is too low
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
 #pragma region 7_1
 	{
 		llint result = 0;
