@@ -11,6 +11,7 @@
 using std::cout;
 using std::string;
 using std::vector;
+using std::unordered_map;
 using std::pair;
 using std::tuple;
 using std::ostream;
@@ -152,6 +153,11 @@ vector<string> numbers =
 int Sign(int value)
 {
 	return value < 0 ? -1 : value > 0 ? 1 : 0;
+}
+
+template <typename T>
+T Mod(T a, T b) {
+	return (a % b + b) % b;
 }
 
 bool IsNum(string value)
@@ -298,6 +304,258 @@ bool Contains(string main, string subStr)
 int main()
 {
 	std::ifstream file;
+#pragma region 2_1
+	{
+		llint result = 0;
+		file.open("26/Input2.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<int> parsedData;
+		for (string& line : data)
+			for (char c : line)
+				switch (c) {
+				case 'r':
+					parsedData.push_back(0);
+					break;
+				case 'o':
+					parsedData.push_back(1);
+					break;
+				case 'y':
+					parsedData.push_back(2);
+					break;
+				case 'g':
+					parsedData.push_back(3);
+					break;
+				case 'b':
+					parsedData.push_back(4);
+					break;
+				case 'v':
+					parsedData.push_back(5);
+					break;
+				}
+
+		vector<int> valueCounts(6, 0);
+
+		for (int value : parsedData)
+			valueCounts[value]++;
+
+		for (int i = 0; i < valueCounts.size(); i++)
+			cout << i << " * " << valueCounts[i] << '\n';
+
+		int currentPos = 0;
+		for (int i = 0; i < valueCounts.size(); i++) {
+			int index = (6 - i) % 6;
+			if (valueCounts[index] > 0) {
+				cout << result << " -> ";
+				result += Mod(index - currentPos - 1, 6) + 1;
+				result += 6 * (valueCounts[index] - 1);
+				cout << result << '\n';
+				currentPos = index;
+			}
+		}
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 2_1
+	{
+		llint result = 0;
+		file.open("26/Input2.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<int> parsedData;
+		for (string& line : data)
+			for (char c : line)
+				switch (c) {
+				case 'r':
+					parsedData.push_back(0);
+					break;
+				case 'o':
+					parsedData.push_back(1);
+					break;
+				case 'y':
+					parsedData.push_back(2);
+					break;
+				case 'g':
+					parsedData.push_back(3);
+					break;
+				case 'b':
+					parsedData.push_back(4);
+					break;
+				case 'v':
+					parsedData.push_back(5);
+					break;
+				}
+
+		int currentValue = 0;
+		for (int v : parsedData) {
+			int dist = Mod(v - currentValue - 1, 6) + 1;
+			currentValue = v;
+			result += dist;
+			cout << currentValue << " -> " << v << " = " << dist << " | " << currentValue << ", " << result << '\n';
+		}
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 1_2
+	{
+		llint result = 0;
+		file.open("26/Input1.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<int> numbers;
+		for (string& str : data)
+			numbers.push_back(stoi(str));
+
+		unordered_map<int, int> numberCounts;
+		for (int value : numbers)
+		{
+			numberCounts[value]++;
+		}
+
+		pair<int, int> minValues[3];
+		for (pair<int, int>& value : minValues)
+			value = { 9999, 9999 };
+
+		for (pair<int, int> num : numberCounts)
+		{
+			if (num.second > 5)
+				cout << "(" << num.first << ", " << num.second << ")\n";
+
+			if (num.second >= minValues[3 - 1].second)
+				continue;
+			minValues[3 - 1] = num;
+			for (int i = 3 - 1; i >= 1; i--)
+				if (minValues[i - 1].second > minValues[i].second)
+					swap(minValues[i - 1], minValues[i]);
+
+			for (pair<int, int> value : minValues) {
+				cout << "(" << value.first << ", " << value.second << ") ";
+			}
+			cout << '\n';
+		}
+		result = 1;
+		for (pair<int, int> value : minValues) {
+			result *= value.first;
+			cout << "(" << value.first << ", " << value.second << ")\n";
+		}
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 1_1
+	{
+		llint result = 0;
+		file.open("26/Input1.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		vector<int> numbers;
+		for (string& str : data)
+			numbers.push_back(stoi(str));
+
+		unordered_map<int, int> numberCounts;
+		for (int value : numbers)
+		{
+			numberCounts[value]++;
+		}
+
+		pair<int, int> maxValues[3];
+		for (pair<int, int>& value : maxValues)
+			value = { 0, 0 };
+
+		for (pair<int, int> num : numberCounts)
+		{
+			if (num.second > 5)
+				cout << "(" << num.first << ", " << num.second << ")\n";
+
+			if (num.second <= maxValues[3 - 1].second)
+				continue;
+			maxValues[3 - 1] = num;
+			for (int i = 3 - 1; i >= 1; i--)
+				if (maxValues[i - 1].second < maxValues[i].second)
+					swap(maxValues[i - 1], maxValues[i]);
+
+			for (pair<int, int> value : maxValues) {
+				cout << "(" << value.first << ", " << value.second << ") ";
+			}
+			cout << '\n';
+		}
+		result = 1;
+		for (pair<int, int> value : maxValues) {
+			result *= value.first;
+			cout << "(" << value.first << ", " << value.second << ")\n";
+		}
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region Base26
+	{
+		llint result = 0;
+		file.open("26/Input.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
 #pragma region 10_1
 	{
 		llint result = 0;
