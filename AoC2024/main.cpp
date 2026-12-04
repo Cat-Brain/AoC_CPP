@@ -304,7 +304,296 @@ bool Contains(string main, string subStr)
 int main()
 {
 	std::ifstream file;
-#pragma region 2_1
+#pragma region 5_1
+	{
+		llint result = 0;
+		file.open("26/Input5.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 4_2
+	{
+		llint result = 0;
+		file.open("26/Input4.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		unordered_map<char, int> charToValueMap = {
+			{ '?', -1 },
+			{ 'r', 0 },
+			{ 'o', 1 },
+			{ 'y', 2 },
+			{ 'g', 3 },
+			{ 'b', 4 },
+			{ 'v', 5 }
+		};
+
+		vector<vector<int>> codes;
+		for (string line : data) {
+			codes.push_back({});
+			for (char c : line)
+				codes.rbegin()->push_back(charToValueMap[c]);
+		}
+
+		//size_t maxSize = 0;
+		//for (vector<int>& code : codes) {
+		//	cout << code.size() << " - ";
+		//	maxSize = max(maxSize, code.size());
+		//	for (int v : code)
+		//		cout << char(v == -1 ? '?' : '0' + v);
+		//	cout << '\n';
+		//}
+
+		//cout << "Line Count: " << codes.size() << '\n';
+		//cout << "Max Size: " << maxSize << '\n';
+
+		vector<int> code;
+		for (vector<int>& line : codes)
+			code.insert(code.end(), line.begin(), line.end());
+
+		for (int i = 1; i <= code.size(); i++) {
+			bool validResult = true;
+			vector<int> currentCode(i, -1);
+			for (int j = 0; j < code.size(); j++)
+				if (code[j] != -1) {
+					if (currentCode[j % i] == code[j])
+						continue;
+					if (currentCode[j % i] == -1) {
+						currentCode[j % i] = code[j];
+						continue;
+					}
+					validResult = false;
+					break;
+				}
+			if (validResult) {
+				result += i;
+				cout << i << " - ";
+				for (int v : code)
+					cout << char(v == -1 ? '?' : '0' + v);
+				cout << " - ";
+				for (int v : currentCode)
+					cout << char(v == -1 ? '?' : '0' + v);
+				cout << '\n';
+				break;
+			}
+		}
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 4_1
+	{
+		llint result = 0;
+		file.open("26/Input4.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+		unordered_map<char, int> charToValueMap = {
+			{ '?', -1 },
+			{ 'r', 0 },
+			{ 'o', 1 },
+			{ 'y', 2 },
+			{ 'g', 3 },
+			{ 'b', 4 },
+			{ 'v', 5 }
+		};
+
+		vector<vector<int>> codes;
+		for (string line : data) {
+			codes.push_back({});
+			for (char c : line)
+				codes.rbegin()->push_back(charToValueMap[c]);
+		}
+
+		//size_t maxSize = 0;
+		//for (vector<int>& code : codes) {
+		//	cout << code.size() << " - ";
+		//	maxSize = max(maxSize, code.size());
+		//	for (int v : code)
+		//		cout << char(v == -1 ? '?' : '0' + v);
+		//	cout << '\n';
+		//}
+
+		//cout << "Line Count: " << codes.size() << '\n';
+		//cout << "Max Size: " << maxSize << '\n';
+
+		for (vector<int>& code : codes)
+			for (int i = 1; i <= code.size(); i++) {
+				bool validResult = true;
+				vector<int> currentCode(i, -1);
+				for (int j = 0; j < code.size(); j++)
+					if (code[j] != -1) {
+						if (currentCode[j % i] == code[j])
+							continue;
+						if (currentCode[j % i] == -1) {
+							currentCode[j % i] = code[j];
+							continue;
+						}
+						validResult = false;
+						break;
+					}
+				if (validResult) {
+					result += i;
+					cout << i << " - ";
+					for (int v : code)
+						cout << char(v == -1 ? '?' : '0' + v);
+					cout << " - ";
+					for (int v : currentCode)
+						cout << char(v == -1 ? '?' : '0' + v);
+					cout << '\n';
+					break;
+				}
+			}
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 3_2
+	{
+		llint result = 0;
+		file.open("26/Input3.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+
+		vector<vector<bool>> grid;
+		for (string line : data) {
+			grid.push_back({});
+
+			for (char c : line)
+				grid.rbegin()->push_back(c == '#');
+		}
+
+		for (vector<bool> line : grid) {
+			for (bool b : line)
+				cout << (b ? 'T' : '.');
+			cout << '\n';
+		}
+
+		int width = grid.size(),
+			height = grid[0].size();
+
+		vector<IVec2> trees;
+
+		for (int x = 0; x < width; x++)
+			for (int y = 0; y < height; y++)
+				if (grid[x][y])
+					trees.push_back({ x, y });
+
+
+		for (int i = 0; i < trees.size() - 1; i++)
+			for (int j = i + 1; j < trees.size(); j++) {
+				IVec2 pos1 = trees[i],
+					pos2 = trees[j],
+					offset = pos2 - pos1,
+					rightOffset = { offset.y, -offset.x },
+					pos3 = pos1 + rightOffset,
+					pos4 = pos2 + rightOffset;
+
+				if (pos3.x >= 0 && pos3.x < width && pos3.y >= 0 && pos3.y < height &&
+					pos4.x >= 0 && pos4.x < width && pos4.y >= 0 && pos4.y < height &&
+					grid[pos3.x][pos3.y] && grid[pos4.x][pos4.y])
+					result++;
+			}
+
+		result /= 2;
+
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 3_1
+	{
+		llint result = 0;
+		file.open("26/Input3.txt");
+
+		vector<string> data;
+		while (file)
+		{
+			string line;
+			std::getline(file, line);
+			if (line == "") continue;
+			data.push_back(line);
+		}
+
+		file.close();
+
+
+		vector<vector<bool>> grid;
+		for (string line : data) {
+			grid.push_back({});
+
+			for (char c : line)
+				grid.rbegin()->push_back(c == '#');
+		}
+
+		int width = grid.size(),
+			height = grid[0].size();
+
+		for (int x = 0; x < width - 1; x++)
+			for (int y = 0; y < height - 1; y++)
+				if (grid[x][y])
+					for (int offset = 1; x + offset < width && y + offset < height; offset++)
+						if (grid[x + offset][y] && grid[x][y + offset] && grid[x + offset][y + offset])
+							result++;
+
+		for (vector<bool> line : grid) {
+			for (bool b : line)
+				cout << (b ? 'T' : '.');
+			cout << '\n';
+		}
+
+
+		cout << result << '\n';
+		return 0;
+	}
+#pragma endregion
+#pragma region 2_2
 	{
 		llint result = 0;
 		file.open("26/Input2.txt");
