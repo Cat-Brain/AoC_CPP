@@ -24,6 +24,7 @@
     <ProjectGuid>{33ce3503-c607-40db-890a-261f366cb3de}</ProjectGuid>
     <RootNamespace>AoC2024</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>AoC_CPP</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
